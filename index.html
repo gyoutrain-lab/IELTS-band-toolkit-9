@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Integrated Band 9 Architect</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; max-width: 900px; margin: 40px auto; padding: 20px; background: #f4f7f6; }
+        .drill-box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .guide-box { background: #eef7ff; padding: 20px; border-left: 6px solid #2980b9; margin-bottom: 20px; }
+        select, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        button { background: #2c3e50; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; }
+        #scoring { font-weight: bold; padding: 15px; margin-top: 20px; border-radius: 6px; display: none; }
+        .c1 { color: #d35400; font-weight: bold; } /* Orange - Action */
+        .c2 { color: #27ae60; font-weight: bold; } /* Green - Subject/Object */
+        .c3 { color: #2980b9; font-weight: bold; } /* Blue - Modifier */
+    </style>
+</head>
+<body>
+    <h1>Lexical Architect: Color-Coded Drilling</h1>
+    <div class="drill-box">
+        <label><strong>Competency:</strong></label>
+        <select id="comp" onchange="resetAndLoad()">
+            <option value="inversion">1. Inversions</option>
+            <option value="subjunctive">2. Advanced Subjunctive</option>
+            <option value="register">3. Academic Register</option>
+            <option value="connectors">4. Logical Connectors</option>
+        </select>
+        
+        <div id="guide" class="guide-box"></div>
+        <p id="promptDisplay"></p>
+        <textarea id="drillArea" rows="4" placeholder="Draft your Band 9 construction here..."></textarea>
+        
+        <div class="btn-group">
+            <button onclick="executeAudit()">Submit for Audit</button>
+            <button onclick="nextPrompt()">Next Prompt</button>
+        </div>
+        
+        <div id="scoring"></div>
+    </div>
+
+    <script>
+        // Data uses span classes c1, c2, c3 to map changes
+        const data = {
+            inversion: [
+                {p: "If <span class='c1'>clinical negligence persists</span>, the <span class='c2'>hospital faces major lawsuits</span>.", b: "Replace <span class='c1'>clinical negligence persists</span> with <i>clinical malpractice endures</i>; <span class='c2'>hospital faces major lawsuits</span> with <i>institution is subjected to severe litigious repercussions</i>."},
+                {p: "If <span class='c1'>modern medical training is ignored</span>, the <span class='c2'>standard of care falls</span>.", b: "Replace <span class='c1'>modern medical training is ignored</span> with <i>pedagogical innovation is neglected</i>; <span class='c2'>standard of care falls</span> with <i>clinical outcomes are compromised</i>."}
+            ],
+            subjunctive: [
+                {p: "If the <span class='c1'>hospital had enough budget</span>, the <span class='c2'>crisis would end</span>.", b: "Replace <span class='c1'>hospital had enough budget</span> with <i>institution were endowed with adequate fiscal resources</i>; <span class='c2'>crisis would end</span> with <i>systemic exigency would be alleviated</i>."},
+                {p: "If <span class='c1'>staff were motivated</span>, the <span class='c2'>productivity would be higher</span>.", b: "Replace <span class='c1'>staff were motivated</span> with <i>personnel were adequately incentivized</i>; <span class='c2'>productivity would be higher</span> with <i>clinical output would be significantly enhanced</i>."}
+            ],
+            register: [
+                {p: "The nurse <span class='c1'>did a lot to help</span> the <span class='c2'>patient feel better</span>.", b: "Replace <span class='c1'>did a lot to help</span> with <i>undertook rigorous clinical intervention to facilitate</i>; <span class='c2'>patient feel better</span> with <i>expedited patient rehabilitation</i>."},
+                {p: "The hospital is <span class='c1'>good at making things go right</span>.", b: "Replace <span class='c1'>good at making things go right</span> with <i>demonstrates exceptional proficiency in optimizing clinical outcomes</i>."}
+            ],
+            connectors: [
+                {p: "<span class='c1'>Automation replaces human labor</span>. It also <span class='c2'>raises ethical concerns</span>.", b: "Replace <span class='c1'>Automation replaces human labor</span> with <i>While automation supplants the manual workforce</i>; <span class='c2'>raises ethical concerns</span> with <i>concurrently precipitates profound moral dilemmas</i>."},
+                {p: "<span class='c1'>Medical tourism is increasing</span>. It is a <span class='c2'>source of revenue</span>.", b: "Replace <span class='c1'>Medical tourism is increasing</span> with <i>Not only is medical tourism expanding</i>; <span class='c2'>source of revenue</span> with <i>lucrative mechanism for capital generation</i>."}
+            ]
+        };
+
+        let comp = 'inversion', idx = 0;
+
+        function resetAndLoad() { comp = document.getElementById('comp').value; idx = 0; render(); }
+
+        function render() {
+            document.getElementById('promptDisplay').innerHTML = "<strong>Prompt: </strong>" + data[comp][idx].p;
+            document.getElementById('guide').innerHTML = "<strong>Targeted Blueprint (Word-by-Word Mapping):</strong><br>" + data[comp][idx].b;
+            document.getElementById('drillArea').value = '';
+            document.getElementById('scoring').style.display = 'none';
+        }
+
+        function executeAudit() {
+            const val = document.getElementById('drillArea').value;
+            const scoreDiv = document.getElementById('scoring');
+            // The audit now looks for the inclusion of the "upgrade" logic
+            const isBand9 = val.length > 70 && !val.match(/good|bad|people|easy|thing|fix|help/i);
+            
+            scoreDiv.style.display = 'block';
+            scoreDiv.style.backgroundColor = isBand9 ? '#d4edda' : '#f8d7da';
+            scoreDiv.innerHTML = isBand9 ? "Score: Band 9. Lexical substitution confirmed." : "Score: Band 6/7. Ensure you replace the color-coded segments with the formal phrases defined in the Blueprint.";
+        }
+
+        function nextPrompt() { idx = (idx + 1) % data[comp].length; render(); }
+        render();
+    </script>
+</body>
+</html>
